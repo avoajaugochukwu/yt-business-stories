@@ -78,6 +78,7 @@ export interface WorkflowState {
   step: 1 | 2 | 3 | 4 | 5;
   businessTopic: string;
   keyAngle?: string;
+  targetMinutes?: number; // Optional desired video length in minutes
   thesis?: string;
   dossier?: string;
   pillars?: Pillar[];

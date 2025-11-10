@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateAnthropicCompletion } from '@/lib/llm-clients/anthropic';
-import { generateScriptPrompt } from '@/lib/prompts/business-prompts';
+import { generateScriptPrompt, BUSINESS_SYSTEM_PROMPT } from '@/lib/prompts/business-prompts';
 import type { ScriptInput, ScriptOutput, OutlineModule, ApiError } from '@/lib/types/business';
 
 // Request validation schema
@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
     const prompt = generateScriptPrompt(input);
     const script = await generateAnthropicCompletion({
       prompt,
+      systemPrompt: BUSINESS_SYSTEM_PROMPT,
       temperature: 0.7,
       maxTokens: 8000, // Allow for longer scripts
     });

@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateOpenAICompletion } from '@/lib/llm-clients/openai';
-import { generatePillarsPrompt } from '@/lib/prompts/business-prompts';
+import { generatePillarsPrompt, BUSINESS_SYSTEM_PROMPT } from '@/lib/prompts/business-prompts';
 import type { PillarInput, PillarOutput, Pillar, ApiError } from '@/lib/types/business';
 
 // Request validation schema
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
     const prompt = generatePillarsPrompt(input);
     const completion = await generateOpenAICompletion({
       prompt,
+      systemPrompt: BUSINESS_SYSTEM_PROMPT,
       temperature: 0.6,
       maxTokens: 2000,
     });

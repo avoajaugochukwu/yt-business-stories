@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateOpenAICompletion } from '@/lib/llm-clients/openai';
-import { generateThesisPrompt } from '@/lib/prompts/business-prompts';
+import { generateThesisPrompt, BUSINESS_SYSTEM_PROMPT } from '@/lib/prompts/business-prompts';
 import type { ThesisInput, ThesisOutput, ApiError } from '@/lib/types/business';
 
 // Request validation schema
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
     const prompt = generateThesisPrompt(input);
     const thesis = await generateOpenAICompletion({
       prompt,
+      systemPrompt: BUSINESS_SYSTEM_PROMPT,
       temperature: 0.8, // Higher creativity for thesis formulation
       maxTokens: 500,
     });

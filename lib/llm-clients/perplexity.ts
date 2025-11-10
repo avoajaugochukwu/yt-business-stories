@@ -13,6 +13,7 @@ const perplexity = new OpenAI({
 
 export interface PerplexitySearchOptions {
   prompt: string;
+  systemPrompt?: string;
   model?: string;
   temperature?: number;
 }
@@ -25,24 +26,29 @@ export async function conductPerplexityResearch(
 ): Promise<string> {
   const {
     prompt,
+    systemPrompt,
     model = 'sonar-pro', // sonar-pro as specified in PRD for best research quality
     temperature = 0.2, // Lower temperature for factual research
   } = options;
 
   try {
+    const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
+
+    if (systemPrompt) {
+      messages.push({
+        role: 'system',
+        content: systemPrompt,
+      });
+    }
+
+    messages.push({
+      role: 'user',
+      content: prompt,
+    });
+
     const response = await perplexity.chat.completions.create({
       model,
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a research analyst conducting comprehensive web research. Provide detailed, factual information with inline citations.',
-        },
-        {
-          role: 'user',
-          content: prompt,
-        },
-      ],
+      messages,
       temperature,
       // Perplexity automatically includes web search results
     });

@@ -11,6 +11,7 @@ const anthropic = new Anthropic({
 
 export interface AnthropicCompletionOptions {
   prompt: string;
+  systemPrompt?: string;
   model?: string;
   temperature?: number;
   maxTokens?: number;
@@ -24,13 +25,20 @@ export async function generateAnthropicCompletion(
 ): Promise<string> {
   const {
     prompt,
-    model = 'claude-3-5-sonnet-20241022', // Claude 3.5 Sonnet as specified in PRD
+    systemPrompt,
+    model = 'claude-sonnet-4-5-20250929', // Claude Sonnet 4.5 (latest version)
     temperature = 0.7,
     maxTokens = 8000, // Higher token limit for long-form script generation
   } = options;
 
   try {
-    const response = await anthropic.messages.create({
+    const createOptions: {
+      model: string;
+      max_tokens: number;
+      temperature: number;
+      messages: Array<{ role: 'user'; content: string }>;
+      system?: string;
+    } = {
       model,
       max_tokens: maxTokens,
       temperature,
@@ -40,7 +48,13 @@ export async function generateAnthropicCompletion(
           content: prompt,
         },
       ],
-    });
+    };
+
+    if (systemPrompt) {
+      createOptions.system = systemPrompt;
+    }
+
+    const response = await anthropic.messages.create(createOptions);
 
     const content = response.content[0];
 

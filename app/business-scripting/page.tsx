@@ -21,6 +21,7 @@ export default function BusinessScriptingPage() {
     step: 1,
     businessTopic: '',
     keyAngle: '',
+    targetMinutes: undefined,
     loading: false,
   });
 
@@ -106,10 +107,18 @@ export default function BusinessScriptingPage() {
 
       // Step 5: Generate Final Script
       setState((prev) => ({ ...prev, step: 5 }));
+
+      // Calculate target word count from minutes (150 words per minute)
+      const targetWordCount = state.targetMinutes ? state.targetMinutes * 150 : undefined;
+
       const scriptResponse = await fetch('/api/business/final-script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ thesis, outline }),
+        body: JSON.stringify({
+          thesis,
+          outline,
+          targetWordCount,
+        }),
       });
 
       if (!scriptResponse.ok) {
@@ -206,6 +215,28 @@ export default function BusinessScriptingPage() {
                   className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   disabled={state.loading}
                 />
+              </div>
+
+              <div>
+                <label htmlFor="targetMinutes" className="block text-sm font-semibold text-slate-700 mb-2">
+                  Desired Video Length (Optional)
+                </label>
+                <input
+                  id="targetMinutes"
+                  type="number"
+                  min="1"
+                  max="30"
+                  placeholder="Leave empty for default (10-13 min)"
+                  value={state.targetMinutes ?? ''}
+                  onChange={(e) => setState((prev) => ({ ...prev, targetMinutes: e.target.value ? Number(e.target.value) : undefined }))}
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  disabled={state.loading}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  {state.targetMinutes
+                    ? `≈ ${state.targetMinutes * 150} words (at 150 words/min)`
+                    : 'Default: 1500-2000 words (≈10-13 minutes)'}
+                </p>
               </div>
 
               <button

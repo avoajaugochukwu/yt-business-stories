@@ -11,6 +11,7 @@ const openai = new OpenAI({
 
 export interface OpenAICompletionOptions {
   prompt: string;
+  systemPrompt?: string;
   model?: string;
   temperature?: number;
   maxTokens?: number;
@@ -24,20 +25,30 @@ export async function generateOpenAICompletion(
 ): Promise<string> {
   const {
     prompt,
+    systemPrompt,
     model = 'gpt-4o', // Default to GPT-4o as specified in PRD
     temperature = 0.7,
     maxTokens = 4000,
   } = options;
 
   try {
+    const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
+
+    if (systemPrompt) {
+      messages.push({
+        role: 'system',
+        content: systemPrompt,
+      });
+    }
+
+    messages.push({
+      role: 'user',
+      content: prompt,
+    });
+
     const response = await openai.chat.completions.create({
       model,
-      messages: [
-        {
-          role: 'user',
-          content: prompt,
-        },
-      ],
+      messages,
       temperature,
       max_tokens: maxTokens,
     });

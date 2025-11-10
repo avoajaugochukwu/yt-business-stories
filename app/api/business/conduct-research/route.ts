@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { conductPerplexityResearch } from '@/lib/llm-clients/perplexity';
-import { generateResearchPrompt } from '@/lib/prompts/business-prompts';
+import { generateResearchPrompt, BUSINESS_SYSTEM_PROMPT } from '@/lib/prompts/business-prompts';
 import type { ResearchInput, ResearchOutput, ApiError } from '@/lib/types/business';
 
 // Request validation schema
@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
     const prompt = generateResearchPrompt(input);
     const dossier = await conductPerplexityResearch({
       prompt,
+      systemPrompt: BUSINESS_SYSTEM_PROMPT,
       temperature: 0.2, // Lower temperature for factual accuracy
     });
 
